@@ -72,6 +72,18 @@ namespace VolTech.Client
         public static readonly global::VolTech.Client.ErrorCode AccountSaveFailed = new(Domain, "ACCOUNT_SAVE_FAILED");
 
         /// <summary>
+        /// 端末に保存したアカウント情報で、トークンを発行できない。呼び出し側が指定したときは呼び出し側に返し、指定が無ければ共通エラーハンドラーに回す。
+        /// クライアントだけが使う(サーバーは返さない)。
+        /// </summary>
+        public static readonly global::VolTech.Client.ErrorCode AccountUnusable = new(Domain, "ACCOUNT_UNUSABLE");
+
+        /// <summary>
+        /// サーバーが混雑している(RESOURCE_EXHAUSTED)。少し待てば再試行で直り得る。
+        /// クライアントだけが使う(サーバーは返さない)。
+        /// </summary>
+        public static readonly global::VolTech.Client.ErrorCode ServerBusy = new(Domain, "SERVER_BUSY");
+
+        /// <summary>
         /// この domain のエラーと既定の action の一覧。ErrorPolicyProvider に渡す。
         /// </summary>
         public static readonly IReadOnlyList<global::VolTech.Client.ErrorDefinition> All = new global::VolTech.Client.ErrorDefinition[]
@@ -86,6 +98,8 @@ namespace VolTech.Client
             new global::VolTech.Client.ErrorDefinition(ClientError, global::VolTech.Client.ErrorAction.Title),
             new global::VolTech.Client.ErrorDefinition(AccountDataCorrupted, global::VolTech.Client.ErrorAction.Stay),
             new global::VolTech.Client.ErrorDefinition(AccountSaveFailed, global::VolTech.Client.ErrorAction.Stay),
+            new global::VolTech.Client.ErrorDefinition(AccountUnusable, global::VolTech.Client.ErrorAction.Title),
+            new global::VolTech.Client.ErrorDefinition(ServerBusy, global::VolTech.Client.ErrorAction.Retry),
         };
     }
 }

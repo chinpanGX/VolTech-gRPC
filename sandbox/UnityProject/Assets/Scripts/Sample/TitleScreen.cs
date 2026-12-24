@@ -16,12 +16,14 @@ namespace Sample
     /// デバイス登録とトークンの発行は、最初の API を呼ぶときに ApiCore が自動で行う。
     /// メンテナンス・強制アップデートなどは、共通エラーハンドラーがダイアログを出すので、この画面では扱わない。
     /// アカウント情報の読み書きの失敗は通信のエラーではないので、共通エラーハンドラーは扱わず、この画面で専用の案内を出す。
+    /// 使えないアカウント情報は、タイトルに戻っても直らないので、この画面で受け取って案内を出す。
     /// データ削除のボタンで、保存したアカウント情報を消して、新しいプレイヤーで始め直せる(開発中に新しいプレイヤーを作るときにも使う)。
     /// </remarks>
     public sealed class TitleScreen : MonoBehaviour
     {
         private const string TapToStart = "Tap to start";
         private const string CorruptedMessage = "Saved account data is unreadable. Delete data to start as a new player";
+        private const string UnusableMessage = "Saved account can no longer be used. Delete data to start as a new player";
 
         [SerializeField]
         private UnityEngine.UI.Button startButton;
@@ -139,7 +141,7 @@ namespace Sample
                 case AccountStatus.NotRegistered:
                     // サインアップの最初の API で、デバイス登録と保存が自動で行われる
                     statusText.text = "Creating a player...";
-                    var signedUp = await playerApi.SignUpAsync(new SignUpRequest());
+                    var signedUp = await playerApi.SignUpAsync(new SignUpRequest(), new[] { ReservedErrors.AccountUnusable });
                     if (!signedUp.IsSuccess)
                     {
                         return FailureMessage(signedUp.Error);
@@ -152,17 +154,17 @@ namespace Sample
 
             statusText.text = "Signing in...";
             // デバイス登録の後、サインアップの前に止まっていたら、プレイヤーがまだいないので、サインアップしてからサインインし直す
-            var signedIn = await playerApi.SignInAsync(new SignInRequest(), new[] { SandboxErrors.PlayerNotFound });
+            var signedIn = await playerApi.SignInAsync(new SignInRequest(), new[] { SandboxErrors.PlayerNotFound, ReservedErrors.AccountUnusable });
             if (!signedIn.IsSuccess && signedIn.Error.Code == SandboxErrors.PlayerNotFound)
             {
                 statusText.text = "Creating a player...";
-                var signedUp = await playerApi.SignUpAsync(new SignUpRequest());
+                var signedUp = await playerApi.SignUpAsync(new SignUpRequest(), new[] { ReservedErrors.AccountUnusable });
                 if (!signedUp.IsSuccess)
                 {
                     return FailureMessage(signedUp.Error);
                 }
 
-                signedIn = await playerApi.SignInAsync(new SignInRequest());
+                signedIn = await playerApi.SignInAsync(new SignInRequest(), new[] { ReservedErrors.AccountUnusable });
             }
 
             if (!signedIn.IsSuccess)
@@ -178,12 +180,17 @@ namespace Sample
             return null;
         }
 
-        // アカウント情報の読み書きの失敗は、共通エラーハンドラーを通らずに返るので、この画面で案内する
+        // アカウント情報の読み書きの失敗と、使えないアカウント情報は、共通エラーハンドラーを通らずに返るので、この画面で案内する
         private string FailureMessage(ApiError error)
         {
             if (error.Code == ReservedErrors.AccountDataCorrupted)
             {
                 return CorruptedMessage;
+            }
+
+            if (error.Code == ReservedErrors.AccountUnusable)
+            {
+                return UnusableMessage;
             }
 
             if (error.Code == ReservedErrors.AccountSaveFailed)

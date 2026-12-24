@@ -11,6 +11,7 @@ using Sandbox.V1;
 using UnityEngine.TestTools;
 using VolTech.Client;
 using VolTech.Client.Auth;
+using VolTech.V1;
 
 namespace Sandbox.Tests.EditMode
 {
@@ -20,6 +21,9 @@ namespace Sandbox.Tests.EditMode
     [Description("ApiCore の共通処理(トークン・ヘッダー・再認証・エラーの変換とハンドラー・順番待ち)を、サーバーなしで確かめる")]
     public class ApiCoreTests
     {
+        private const string RegisterMethod = "/voltech.v1.DeviceService/Register";
+        private const string IssueTokenMethod = "/voltech.v1.DeviceService/IssueToken";
+
         private FakeCallInvoker invoker;
         private CountingTokenProvider tokenProvider;
         private RecordingErrorHandler errorHandler;
@@ -209,6 +213,61 @@ namespace Sandbox.Tests.EditMode
             Assert.That(saveFailed.Error.Code, Is.EqualTo(ReservedErrors.AccountSaveFailed));
             Assert.That(errorHandler.Errors, Is.Empty);
             Assert.That(invoker.Calls, Is.Empty);
+        });
+
+        /// <summary>
+        /// 保存したアカウント情報でトークンを発行できなければ、専用のエラーにする。登録し直さず、保存した情報は残す。
+        /// </summary>
+        [UnityTest]
+        [Description("保存したアカウント情報でトークンを発行できなければ、専用のエラーにする。登録し直さず、保存した情報は残す")]
+        public IEnumerator UnusableAccountIsReturnedToCallerThatHandlesIt() => UniTask.ToCoroutine(async () =>
+        {
+            var store = await UseRejectedAccountAsync();
+
+            var result = await sandboxApi.PingAsync(new PingRequest(), new[] { ReservedErrors.AccountUnusable });
+
+            Assert.That(result.Error.Code, Is.EqualTo(ReservedErrors.AccountUnusable));
+            Assert.That(invoker.Calls.Count(call => call.MethodFullName == IssueTokenMethod), Is.EqualTo(1));
+            Assert.That(invoker.Calls.Count(call => call.MethodFullName == RegisterMethod), Is.Zero);
+            Assert.That(errorHandler.Errors, Is.Empty);
+            Assert.That((await store.LoadAsync()).DeviceId, Is.EqualTo("saved-device"));
+        });
+
+        /// <summary>
+        /// 使えないアカウント情報を handledCodes で受け取らなければ、共通エラーハンドラーに回す。
+        /// </summary>
+        [UnityTest]
+        [Description("使えないアカウント情報を handledCodes で受け取らなければ、共通エラーハンドラーに回す")]
+        public IEnumerator UnusableAccountGoesToErrorHandlerByDefault() => UniTask.ToCoroutine(async () =>
+        {
+            await UseRejectedAccountAsync();
+
+            await sandboxApi.PingAsync(new PingRequest());
+
+            var error = errorHandler.Errors.Single();
+            Assert.That(error.Code, Is.EqualTo(ReservedErrors.AccountUnusable));
+            Assert.That(error.Action, Is.EqualTo(ErrorAction.Title));
+        });
+
+        /// <summary>
+        /// サーバーが混雑していれば SERVER_BUSY にし、再試行を選ぶと送り直す。
+        /// </summary>
+        [UnityTest]
+        [Description("サーバーが混雑していれば SERVER_BUSY にし、再試行を選ぶと送り直す")]
+        public IEnumerator ServerBusyCanBeRetried() => UniTask.ToCoroutine(async () =>
+        {
+            invoker.Register<PingRequest, PingResponse>(SandboxServiceMethods.Ping, (_, _) =>
+                invoker.Calls.Count == 1
+                    ? throw FakeRpcErrors.Status(StatusCode.ResourceExhausted)
+                    : UniTask.FromResult(Pinged("player-1")));
+            errorHandler.ThenReturn(ErrorDecision.Retry);
+
+            var result = await sandboxApi.PingAsync(new PingRequest());
+
+            var error = errorHandler.Errors.Single();
+            Assert.That(error.Code, Is.EqualTo(ReservedErrors.ServerBusy));
+            Assert.That(error.Action, Is.EqualTo(ErrorAction.Retry));
+            Assert.That(result.IsSuccess, Is.True);
         });
 
         /// <summary>
@@ -460,6 +519,24 @@ namespace Sandbox.Tests.EditMode
         private UniTask<ApiResult<PingResponse>> InvokeIdempotencyTargetAsync()
         {
             return new IdempotentPingApi(core, invoker).PingAsync();
+        }
+
+        // 保存済みのアカウントを IssueToken が弾くサーバーにし、本物の DeviceTokenProvider を使う ApiCore に差し替える
+        private async UniTask<InMemoryAccountStore> UseRejectedAccountAsync()
+        {
+            invoker.Register<IssueTokenRequest, IssueTokenResponse>(IssueTokenMethod, (_, _) =>
+                throw FakeRpcErrors.Status(StatusCode.Unauthenticated));
+            var store = new InMemoryAccountStore();
+            await store.SaveAsync(new AccountData("saved-device", "saved-secret-key-0000", "saved-player"));
+            var options = new ApiCoreOptions();
+            core = ApiCore.CreateBuilder(
+                    options,
+                    new DeviceTokenProvider(invoker, store, options),
+                    new ErrorPolicyProvider(SandboxErrors.All),
+                    errorHandler)
+                .Build();
+            sandboxApi = new SandboxApi(core, invoker);
+            return store;
         }
 
         private static PingResponse Pinged(string playerId)

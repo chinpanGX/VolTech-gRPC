@@ -62,3 +62,15 @@ reason = "ACCOUNT_SAVE_FAILED"
 action = "stay"
 client_only = true
 description = "デバイス登録はできたが、アカウント情報を端末に保存できなかった。通信のエラーではないので、共通エラーハンドラーに回さずに呼び出し側に返す(action は使わない)。"
+
+[[errors]]
+reason = "ACCOUNT_UNUSABLE"
+action = "title"
+client_only = true
+description = "端末に保存したアカウント情報で、トークンを発行できない。呼び出し側が指定したときは呼び出し側に返し、指定が無ければ共通エラーハンドラーに回す。"
+
+[[errors]]
+reason = "SERVER_BUSY"
+action = "retry"
+client_only = true
+description = "サーバーが混雑している(RESOURCE_EXHAUSTED)。少し待てば再試行で直り得る。"
