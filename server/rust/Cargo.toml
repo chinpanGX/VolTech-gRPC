@@ -13,8 +13,6 @@ voltech-grpc-auth = { path = "auth" }
 voltech-grpc-error = { path = "error" }
 voltech-grpc-error-build = { path = "error-build" }
 voltech-grpc-log = { path = "log" }
-voltech-grpc-status = { path = "status" }
-voltech-grpc-transaction = { path = "transaction" }
 
 argon2 = "0.6"
 bytes = "1"
