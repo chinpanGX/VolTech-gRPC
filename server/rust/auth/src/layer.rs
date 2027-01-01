@@ -10,6 +10,7 @@ use tower::{Layer, Service};
 use tracing::Span;
 
 use crate::resolver::{PlayerId, PlayerResolver, PlayerStatus};
+use crate::token::hash;
 use voltech_grpc_error::{Internal, ResultExt, failed_precondition, internal};
 use voltech_grpc_log::field;
 
@@ -118,7 +119,7 @@ async fn authenticate<R: PlayerResolver>(
          JOIN devices d ON d.device_id = t.device_id \
          WHERE t.token = ?",
     )
-    .bind(token)
+    .bind(hash(token))
     .fetch_optional(pool)
     .await
     .or_internal()?;

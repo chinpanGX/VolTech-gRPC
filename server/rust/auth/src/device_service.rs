@@ -15,7 +15,7 @@ use crate::proto::voltech::v1::device_service_server::{DeviceService, DeviceServ
 use crate::proto::voltech::v1::{
     IssueTokenRequest, IssueTokenResponse, RegisterRequest, RegisterResponse,
 };
-use crate::token;
+use crate::token::{self, hash};
 use voltech_grpc_error::ResultExt;
 use voltech_grpc_log::field;
 
@@ -131,7 +131,7 @@ impl DeviceService for DeviceServiceImpl {
              ON DUPLICATE KEY UPDATE token = new.token, expires_at = new.expires_at",
         )
         .bind(&device_id)
-        .bind(&access_token)
+        .bind(hash(&access_token))
         .bind(expires_at)
         .execute(&self.pool)
         .await

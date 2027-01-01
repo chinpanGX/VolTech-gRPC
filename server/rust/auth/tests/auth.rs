@@ -19,6 +19,30 @@ async fn issued_token_passes_auth() {
     server.call_protected(Some(&token)).await.unwrap();
 }
 
+/// トークンを発行すると、DB には発行した値ではなく、その SHA-256 のハッシュが保存される。
+#[tokio::test]
+async fn issued_token_is_stored_as_sha256_hash() {
+    let server = start().await;
+    let device_id = server.register().await;
+    let token = server.issue_token(&device_id, SECRET_KEY).await.unwrap();
+
+    let stored = server.stored_token(&device_id).await;
+    assert_ne!(stored, token);
+    assert_eq!(stored, server.sha256(&token).await);
+}
+
+/// DB に保存されている値をトークンとして付けても、UNAUTHENTICATED になる。
+#[tokio::test]
+async fn stored_token_hash_is_unauthenticated() {
+    let server = start().await;
+    let device_id = server.register().await;
+    server.issue_token(&device_id, SECRET_KEY).await.unwrap();
+
+    let stored = server.stored_token(&device_id).await;
+    let status = server.call_protected(Some(&stored)).await.unwrap_err();
+    assert_eq!(status.code(), Code::Unauthenticated);
+}
+
 /// デバイス登録で、device_id と一緒に ULID の player_id が発行される。登録するたびに別の player_id になる。
 #[tokio::test]
 async fn register_issues_player_id() {
