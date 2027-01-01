@@ -4,7 +4,7 @@ status: current
 area: api
 related: [api/auth, api/metadata, api/errors, server/auth, client/auth-account]
 proto: [server/rust/auth/proto/voltech/v1/device.proto]
-updated: 2026-10-11
+updated: 2027-01-01
 ---
 
 # API: DeviceService(デバイス登録・トークンの発行)
@@ -69,6 +69,7 @@ updated: 2026-10-11
 | エラー | 条件 |
 |---|---|
 | `INVALID_ARGUMENT` | `secret_key` の長さが範囲外、または使えない文字を含む |
+| `RESOURCE_EXHAUSTED` | サーバーが混雑し、`secret_key` の計算を 3 秒以内に始められなかった。待てば直り得る |
 | `INTERNAL` + `INTERNAL_ERROR` | DB のエラーなど |
 
 ## IssueToken
@@ -108,6 +109,7 @@ device_id と secret_key を検証し、アクセストークンを発行する�
 | エラー | 条件 |
 |---|---|
 | `UNAUTHENTICATED` | `device_id` が登録されていない、または `secret_key` が違う(どちらかは区別しない)。`secret_key` の長さや文字が `Register` の決まりに合わなくても、`INVALID_ARGUMENT` ではなくこれになる |
+| `RESOURCE_EXHAUSTED` | サーバーが混雑し、`secret_key` の計算を 3 秒以内に始められなかった。待てば直り得る |
 | `INTERNAL` + `INTERNAL_ERROR` | DB のエラーなど |
 
 ## 認証が必要な API の呼び方
