@@ -22,7 +22,7 @@ use voltech_grpc_auth::{
 };
 use voltech_grpc_log::{LogConfig, RpcLogLayer};
 
-const DEFAULT_DATABASE_URL: &str = "mysql://app:app@localhost:13306/app";
+const DEFAULT_DATABASE_URL: &str = "mysql://app:app@127.0.0.1:13306/app";
 /// テストで登録に使う secret_key。
 pub const SECRET_KEY: &str = "0123456789abcdef0123456789abcdef";
 

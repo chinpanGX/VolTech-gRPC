@@ -23,7 +23,7 @@ use voltech_grpc_log::RpcLogLayer;
 use voltech_grpc_status::{FileStatusSource, ServerStatus, StatusSource};
 use voltech_grpc_transaction::GameLogSink;
 
-const DEFAULT_DATABASE_URL: &str = "mysql://app:app@localhost:13306/voltech_sandbox";
+const DEFAULT_DATABASE_URL: &str = "mysql://app:app@127.0.0.1:13306/voltech_sandbox";
 
 /// テストで登録に使う secret_key。
 pub const SECRET_KEY: &str = "0123456789abcdef0123456789abcdef";

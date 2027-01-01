@@ -24,7 +24,7 @@ use ulid::Ulid;
 use voltech_grpc_auth::AuthContext;
 use voltech_grpc_transaction::{GameLogSink, IdempotencyLevels, RpcMethod, Transactions};
 
-const DEFAULT_DATABASE_URL: &str = "mysql://app:app@localhost:13306/app";
+const DEFAULT_DATABASE_URL: &str = "mysql://app:app@127.0.0.1:13306/app";
 
 /// テスト用のサービスの名前。
 pub const SERVICE: &str = "test.v1.SampleService";

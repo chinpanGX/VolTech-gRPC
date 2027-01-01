@@ -8,7 +8,7 @@ use voltech_grpc_transaction::GameLogSink;
 use crate::BoxError;
 
 /// 基盤のテストが使う DB(app)とは分ける。
-const DEFAULT_DATABASE_URL: &str = "mysql://app:app@localhost:13306/voltech_sandbox";
+const DEFAULT_DATABASE_URL: &str = "mysql://app:app@127.0.0.1:13306/voltech_sandbox";
 const DEFAULT_LISTEN_ADDR: &str = "0.0.0.0:50051";
 // make sandbox-server はリポジトリのルートで動かすので、ルートからのパスにする
 const DEFAULT_SERVER_STATUS_PATH: &str = "sandbox/server/config/server_status.toml";
