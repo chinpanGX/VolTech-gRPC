@@ -5,7 +5,7 @@ area: client
 related: [api/errors, client/auth-account, client/response-items]
 proto: []
 code: [Unity/com.chinpangx.voltech.grpc/Runtime/Client/Errors, Unity/com.chinpangx.voltech.grpc/Runtime/Client/ErrorHandling]
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 # エラー処理
@@ -19,7 +19,7 @@ updated: 2026-12-25
 | `FAILED_PRECONDITION` + `ErrorInfo` | `reason` を `ErrorCode` に戻したもの(知らない名前なら `UNKNOWN_ERROR`。`ErrorInfo` が壊れていて読めなければ、無いものとして `UNKNOWN_ERROR`) |
 | `INTERNAL` | `INTERNAL_ERROR`(`ErrorInfo` が無くても) |
 | `UNAVAILABLE` / `DEADLINE_EXCEEDED` | `NETWORK_ERROR` |
-| `RESOURCE_EXHAUSTED` | `SERVER_BUSY` |
+| `RESOURCE_EXHAUSTED` | `SERVER_BUSY`(受信サイズの上限を超えたときも同じ。[接続設定](connection.md)) |
 | `UNAUTHENTICATED`(トークンの発行を除く) | 再認証して1回だけ送り直す。それでも失敗したらエラー([認証とアカウント情報](auth-account.md)) |
 | クライアント内部の例外(共通レスポンス項目の反映処理など) | `CLIENT_ERROR`([共通レスポンス項目の反映](response-items.md)) |
 | 保存したアカウント情報が読めない(`CorruptedAccountDataException`) | `ACCOUNT_DATA_CORRUPTED`([認証とアカウント情報](auth-account.md)) |

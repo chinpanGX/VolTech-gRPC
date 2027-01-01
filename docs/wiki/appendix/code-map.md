@@ -5,7 +5,7 @@ area: appendix
 related: [repo/operations, appendix/workflow, guide/client-reference, guide/server-reference]
 proto: []
 code: [server/rust/Cargo.toml, server/rust, sandbox/server, Unity/com.chinpangx.voltech.grpc, tools/protoc-gen-voltech-grpc, sandbox/proto, scripts, mk, buf.yaml, buf.gen.yaml]
-updated: 2026-10-18
+updated: 2027-01-01
 ---
 
 # コードの地図
@@ -16,7 +16,7 @@ updated: 2026-10-18
 
 | 置き場所 | 名前 | 中身 | テスト |
 |---|---|---|---|
-| `server/rust/auth/` | `voltech-grpc-auth` | `device_service.rs`(デバイス登録・トークンの発行)、`layer.rs`(`AuthLayer`)、`resolver.rs`(`PlayerResolver`)、`token.rs`(アクセストークンの値の生成)、`migrations/`、`proto/voltech/v1/`(`device.proto`・`auth_options.proto`) | `tests/`(MySQL を使う) |
+| `server/rust/auth/` | `voltech-grpc-auth` | `device_service.rs`(デバイス登録・トークンの発行)、`layer.rs`(`AuthLayer`)、`resolver.rs`(`PlayerResolver`)、`token.rs`(アクセストークンの値の生成と、保存・検索に使うハッシュ)、`migrations/`、`proto/voltech/v1/`(`device.proto`・`auth_options.proto`) | `tests/`(MySQL を使う) |
 | `server/rust/error/` | `voltech-grpc-error` | `lib.rs`(`ErrorCode` とエラーのレスポンスの作り方)、`internal.rs`(`Internal`・`ResultExt`)、`errors.toml`(基盤の予約エラーの定義。`build.rs` で `reserved` を生成する) | `tests/` |
 | `server/rust/error-build/` | `voltech-grpc-error-build` | `errors.toml` の検証と、Rust の定数の生成(アプリと基盤の `build.rs` から使う) | `tests/` |
 | `server/rust/log/` | `voltech-grpc-log` | `config.rs`(`LogConfig`)、`subscriber.rs`(`init`・`layer`、フィルター)、`json.rs`(JSON の1行の書き出し、ゲームログの名前付きの値の展開)、`rpc.rs`(`RpcLogLayer`・アクセスログ)、`method.rs`(`RpcMethod`)、`lib.rs`(span の項目名、`x-request-id` の形の確認) | `tests/` |
