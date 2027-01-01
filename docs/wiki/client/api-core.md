@@ -5,7 +5,7 @@ area: client
 related: [api/metadata, client/error-handling, client/auth-account, client/response-items]
 proto: []
 code: [Unity/com.chinpangx.voltech.grpc/Runtime/Client/ApiCore.cs, Unity/com.chinpangx.voltech.grpc/Runtime/Client/ApiCoreBuilder.cs, Unity/com.chinpangx.voltech.grpc/Runtime/Client/Hooks/IApiActivityHandler.cs]
-updated: 2026-10-18
+updated: 2026-12-25
 ---
 
 # ApiCore の共通処理
@@ -19,7 +19,7 @@ updated: 2026-10-18
 | 3 | トークンの取得 | Auth を呼ぶ。デバイス登録・発行・期限の確認はパッケージが行う([認証とアカウント情報](auth-account.md)) |
 | 4 | ヘッダーの付与 | [メタデータ](../api/metadata.md) |
 | 5 | エラーの変換 | [エラー処理](error-handling.md) |
-| 6 | `UNAUTHENTICATED` のときの再認証(Auth にトークンを発行し直させる)と、1回だけの再送 | [認証とアカウント情報](auth-account.md) |
+| 6 | `UNAUTHENTICATED` のときの再認証(Auth にトークンを発行し直させる)と、1回だけの再送。トークンの発行そのものが `UNAUTHENTICATED` のときは送り直さない | [認証とアカウント情報](auth-account.md) |
 | 7 | ログ | |
 | 8 | エラー時にエラーハンドラーを待ち、再送するか諦めるかを受け取る | [エラー処理](error-handling.md) |
 | 9 | 通信中の入力ブロックと、通信中の表示 | 進行中の呼び出しの開始・終了を `IApiActivityHandler` でアプリに知らせる(下記)。知らせるかは呼び出しごとに指定でき(`notifyActivity`)、既定はオン |

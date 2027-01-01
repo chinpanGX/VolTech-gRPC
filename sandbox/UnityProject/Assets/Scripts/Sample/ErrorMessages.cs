@@ -28,6 +28,8 @@ namespace Sample
             [ReservedErrors.AccountSuspended] = "This account is suspended.",
             [ReservedErrors.DateChanged] = "The date has changed. Returning to the title.",
             [ReservedErrors.ClientError] = "An error occurred in the app.",
+            [ReservedErrors.AccountUnusable] = "Saved account can no longer be used.",
+            [ReservedErrors.ServerBusy] = "The server is busy.",
             [SandboxErrors.InsufficientGems] = "Not enough gems.",
             [SandboxErrors.FreeDrawUsed] = "You already used today's free draw.",
         };

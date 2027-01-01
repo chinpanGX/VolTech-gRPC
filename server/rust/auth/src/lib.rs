@@ -3,7 +3,7 @@ mod layer;
 mod resolver;
 mod token;
 
-pub use device_service::DeviceServiceImpl;
+pub use device_service::{DeviceServiceImpl, hash_secret, verify_secret};
 pub use layer::{AuthContext, AuthLayer, AuthService};
 pub use resolver::{BoxError, PlayerId, PlayerResolver, PlayerStatus};
 

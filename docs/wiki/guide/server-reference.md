@@ -5,7 +5,7 @@ area: guide
 related: [guide/add-api, server/request-flow, server/transaction, server/game-log, server/logging, server/auth, server/status, api/errors]
 proto: []
 code: [server/rust/auth/src, server/rust/error/src, server/rust/log/src, server/rust/status/src, server/rust/transaction/src, sandbox/server/server/src/lib.rs, sandbox/server/server/src/main.rs, sandbox/server/server/src/config.rs, sandbox/server/server/src/player_lookup.rs, sandbox/server/api/src, sandbox/server/proto/build.rs]
-updated: 2026-10-17
+updated: 2027-01-01
 ---
 
 # サーバーのリファレンス
@@ -61,6 +61,7 @@ sandbox では、`AuthContext` と `GameDate` を取り出す関数を `sandbox/
 | `voltech_grpc_transaction::RpcMethodLayer` | RPC の名前をリクエストに入れる(`Transactions::run` が冪等性の扱いを引くため)。全サービスの外側に付ける |
 | `voltech_grpc_status::StatusConfig` | `server_status.toml` の中身(`[maintenance]`・`[min_version]`・`[game_day]`)。知らないキーや範囲外の値はエラーにする([サーバーの状態](../server/status.md)) |
 | `voltech_grpc_auth::DeviceServiceImpl` | `DeviceService` の実装。トークンの有効期限は 1 時間(`with_token_ttl` で変えられる) |
+| `voltech_grpc_auth::hash_secret`・`verify_secret` | アプリの秘密の値(パスワードなど)を Argon2 でハッシュにする・照合する。上限は `DeviceServiceImpl::hash_limit` で取り出して渡す([認証(サーバー)](../server/auth.md)) |
 | `voltech_grpc_auth::FILE_DESCRIPTOR_SET` | 基盤の `.proto` の FileDescriptorSet。gRPC リフレクションに登録する |
 | `voltech_grpc_status` のヘッダー名の定数 | `APP_PLATFORM_HEADER`・`APP_VERSION_HEADER`・`GAME_DATE_HEADER`・`SERVER_TIME_HEADER`・`MAINTENANCE_END_AT_KEY`([メタデータ](../api/metadata.md)) |
 

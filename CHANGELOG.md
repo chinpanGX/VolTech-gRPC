@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- 保存したアカウント情報でトークンを発行できないとき(`IssueToken` が `UNAUTHENTICATED`)を、専用のエラーにする。`DeviceTokenProvider` は `UnusableAccountException` を投げ、API の呼び出しでは予約エラー `ACCOUNT_UNUSABLE`(クライアントだけが使う。action は `title`)になる。自動では登録し直さず、保存したアカウント情報も消さない
+  - 予約エラーでも `ACCOUNT_UNUSABLE` だけは、`handledCodes` に渡すと呼び出し側に返す。渡さなければ共通エラーハンドラーに回す
+  - アプリ: タイトル画面のサインアップ・サインインの呼び出しで `handledCodes` に `ReservedErrors.AccountUnusable` を渡し、返ったら「新しく始める」を選べる画面を出す。選ばれたら `IAccountStore.ClearAsync()` の後に `ApiCore.ResetSession()` を呼び、サインアップする
+- サーバーが `RESOURCE_EXHAUSTED` を返したら、予約エラー `SERVER_BUSY`(クライアントだけが使う。action は `retry`)にする。今までは `UNKNOWN_ERROR` だった
+  - アプリ: 共通エラーハンドラーが action に従っていれば、直すことは無い
+- デバイス登録とトークンの発行で、同時に動く Argon2 の計算を CPU の並列数までにする。3 秒待っても空かなければ `RESOURCE_EXHAUSTED` を返す
+  - `hash_secret`・`verify_secret`・`DeviceServiceImpl::hash_limit` を公開する。アプリがパスワードなどを Argon2 で計算するときに、基盤と同じ上限を使える
+- アクセストークンを、平文ではなく SHA-256 のハッシュで DB に保存する。クライアントに返す値と、`authorization` に付ける値は変わらない
+  - マイグレーションで `access_tokens` の行を全部消す。発行済みのトークンは使えなくなり、クライアントは `UNAUTHENTICATED` を受けてトークンを取り直す
+  - アプリ: 基盤のマイグレーションは起動時の `migrate` で適用されるので、直すことは無い。古い版のサーバーを並べて動かすと、互いのトークンを認証できないので、全部のサーバーを入れ替える
+
 ## [0.6.0] - 2026-10-18
 
 - アカウント情報を端末に保存する `EncryptedFileAccountStore` を足す(#11)。基盤の `.proto` の `StoredAccount`(`voltech/v1/account_store.proto`)の Protobuf のバイナリを AES で暗号化し、HMAC-SHA256 で改ざんと破損を検知する。書き込みは一時ファイルに書いてから置き換える。ファイルがあるのに読めないときは `CorruptedAccountDataException` を投げ、新しいアカウントは作らない

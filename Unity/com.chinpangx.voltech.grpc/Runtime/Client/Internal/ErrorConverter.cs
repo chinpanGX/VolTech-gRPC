@@ -37,13 +37,15 @@ namespace VolTech.Client
                 case StatusCode.Unavailable:
                 case StatusCode.DeadlineExceeded:
                     return Create(ReservedErrors.NetworkError, exception.StatusCode, message, policy);
+                case StatusCode.ResourceExhausted:
+                    return Create(ReservedErrors.ServerBusy, exception.StatusCode, message, policy);
                 default:
                     return Create(ReservedErrors.UnknownError, exception.StatusCode, message, policy);
             }
         }
 
         /// <summary>
-        /// クライアント内部の例外を CLIENT_ERROR に変える。アカウント情報の読み書きの失敗は、それぞれ専用のコードにする。
+        /// クライアント内部の例外を CLIENT_ERROR に変える。アカウント情報の読み書きの失敗と、使えないアカウント情報は、それぞれ専用のコードにする。
         /// </summary>
         public static ApiError FromClientException(Exception exception, IErrorPolicyProvider policy)
         {
@@ -67,6 +69,8 @@ namespace VolTech.Client
                     return ReservedErrors.AccountDataCorrupted;
                 case AccountSaveFailedException:
                     return ReservedErrors.AccountSaveFailed;
+                case UnusableAccountException:
+                    return ReservedErrors.AccountUnusable;
                 default:
                     return ReservedErrors.ClientError;
             }

@@ -22,7 +22,7 @@ use voltech_grpc_auth::{
 };
 use voltech_grpc_log::{LogConfig, RpcLogLayer};
 
-const DEFAULT_DATABASE_URL: &str = "mysql://app:app@localhost:13306/app";
+const DEFAULT_DATABASE_URL: &str = "mysql://app:app@127.0.0.1:13306/app";
 /// テストで登録に使う secret_key。
 pub const SECRET_KEY: &str = "0123456789abcdef0123456789abcdef";
 
@@ -39,6 +39,7 @@ impl PlayerResolver for FixedResolver {
 /// テスト用に起動した gRPC サーバーと、そこにつないだチャンネル。
 pub struct TestServer {
     channel: Channel,
+    pool: MySqlPool,
 }
 
 impl TestServer {
@@ -56,7 +57,7 @@ impl TestServer {
         let device = DeviceServiceImpl::new(pool.clone())
             .with_token_ttl(token_ttl)
             .into_server();
-        let protected = AuthLayer::new(pool, FixedResolver(player_status)).layer(health);
+        let protected = AuthLayer::new(pool.clone(), FixedResolver(player_status)).layer(health);
         // ヘルスチェックを認証が必要なサービスの代わりにするので、アクセスログから除かない
         let mut log_config = LogConfig::new("test-server", "test");
         log_config.excluded_rpcs.clear();
@@ -73,7 +74,7 @@ impl TestServer {
             .connect()
             .await
             .unwrap();
-        Self { channel }
+        Self { channel, pool }
     }
 
     /// DeviceService のクライアントを作る。
@@ -119,6 +120,24 @@ impl TestServer {
             })
             .await
             .map(|response| response.into_inner().access_token)
+    }
+
+    /// デバイスのトークンとして DB に保存されている値を返す。
+    pub async fn stored_token(&self, device_id: &str) -> String {
+        sqlx::query_scalar("SELECT token FROM access_tokens WHERE device_id = ?")
+            .bind(device_id)
+            .fetch_one(&self.pool)
+            .await
+            .unwrap()
+    }
+
+    /// MySQL の関数で、SHA-256 のハッシュを 16 進で計算する。
+    pub async fn sha256(&self, value: &str) -> String {
+        sqlx::query_scalar("SELECT SHA2(?, 256)")
+            .bind(value)
+            .fetch_one(&self.pool)
+            .await
+            .unwrap()
     }
 
     /// `Bearer <token>` を付けて、認証が必要なサービスを呼ぶ。`None` なら何も付けない。

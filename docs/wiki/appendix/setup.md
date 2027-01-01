@@ -5,7 +5,7 @@ area: appendix
 related: [api/codegen, appendix/testing, guide/getting-started]
 proto: []
 code: [Makefile, mk, local.mk.example, scripts/proto-tools.sh, .env.example, buf.gen.yaml, buf.gen.sandbox.yaml]
-updated: 2026-10-11
+updated: 2027-01-01
 ---
 
 # 環境構築とよく使うコマンド
@@ -66,6 +66,8 @@ make sandbox-proto-gen   # sandbox の .proto → sandbox/UnityProject/Assets/Ge
 | コマンド                                        | 内容                                                                                                                                                                                                                                                                                                                 |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `make sandbox-server`                       | MySQL を起動し、sandbox のサーバーを起動する(`.env` を読む。DB は `voltech_sandbox`)                                                                                                                                                                                                                                                   |
+| `make db-migrate` | MySQL を起動し、基盤のマイグレーションを適用する(sandbox の DB には、`make sandbox-server` の起動時に適用する) |
+| `make db-reset` | MySQL のデータを全部消して作り直し、基盤のマイグレーションを適用する。**確認なしで、sandbox の DB も消す** |
 | `make test`                                 | プッシュ前のテスト一式(基盤と sandbox のクレートのテスト(MySQL を使う)・プラグインのテスト・wiki の確認・依存の組み合わせの確認)。Windows では、`make sandbox-server` を動かしたままだと `server.exe` を上書きできずに失敗するので、止めてから流す |
 | `make fmt` / `make lint`                    | rustfmt / Clippy(基盤と sandbox の両方)                                                                                                                                                                                                                                                                                  |
 | `make proto-gen` / `make sandbox-proto-gen` | `.proto` から C# を生成する                                                                                                                                                                                                                                                                                               |

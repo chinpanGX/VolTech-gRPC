@@ -2,7 +2,7 @@
 # C# の生成に使うツールの準備と、利用者ごとの設定(.NET・Git Bash)は mk/ にあり、アプリの Makefile も同じものを読む
 include mk/codegen.mk
 
-.PHONY: help db-up db-down plugin-test proto-lint proto-format proto-breaking proto-gen build fmt fmt-check lint wiki-gen wiki-lint wiki-affected deps-check deps-outdated sandbox-proto-gen errors-gen sandbox-errors-gen sandbox-server test test-rust
+.PHONY: help db-up db-down db-migrate db-reset plugin-test proto-lint proto-format proto-breaking proto-gen build fmt fmt-check lint wiki-gen wiki-lint wiki-affected deps-check deps-outdated sandbox-proto-gen errors-gen sandbox-errors-gen sandbox-server test test-rust
 
 PLUGIN_DIR := tools/protoc-gen-voltech-grpc
 
@@ -22,6 +22,13 @@ db-up: ## MySQL を起動
 
 db-down: ## MySQL を停止
 	docker compose down
+
+db-migrate: db-up ## 基盤のマイグレーションを適用(sandbox の DB は sandbox-server の起動時に適用)
+	cargo run --manifest-path server/rust/Cargo.toml -p voltech-grpc-transaction --example migrate
+
+db-reset: ## MySQL のデータを全部消して作り直し、マイグレーションを適用(sandbox の DB も消える)
+	docker compose down -v
+	$(MAKE) db-migrate
 
 proto-lint: proto-tools ## buf lint
 	$(PROTO_ENV) buf lint

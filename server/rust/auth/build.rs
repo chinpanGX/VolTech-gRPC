@@ -17,5 +17,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     tonic_prost_build::configure().compile_fds(fds)?;
 
     println!("cargo:rerun-if-changed={PROTO_ROOT}");
+    // sqlx::migrate! は新しく足した SQL のファイルに気づかないので、ここで再ビルドさせる
+    println!("cargo:rerun-if-changed=migrations");
     Ok(())
 }

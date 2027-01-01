@@ -5,7 +5,7 @@ area: guide
 related: [guide/add-api, client/api-core, client/error-handling, client/response-items, client/auth-account, client/fake-testing, client/structure]
 proto: []
 code: [Unity/com.chinpangx.voltech.grpc/Runtime/Client, Unity/com.chinpangx.voltech.grpc/Runtime/Unity, Unity/com.chinpangx.voltech.grpc/Runtime/Client/Errors/ErrorPolicyProvider.cs, sandbox/UnityProject/Assets/Scripts/Sample/SampleLifetimeScope.cs]
-updated: 2026-10-18
+updated: 2026-12-25
 ---
 
 # クライアントのリファレンス
@@ -37,7 +37,7 @@ Unity のクライアントで使う、基盤の型の一覧。各型の細か�
 
 | 型 | 役割 |
 |---|---|
-| `DeviceTokenProvider`(`ITokenProvider`) | デバイス登録・トークンの発行・期限の管理を自動で行う。アカウント情報は `IAccountStore` に保存する。`GetAccountStatusAsync()` で、保存したアカウント情報の状態(`AccountStatus`: `NotRegistered`・`Registered`・`Corrupted`)を返す。タイトル画面でサインアップとサインインのどちらに進むかを決めるのに使う([認証とアカウント情報](../client/auth-account.md)) |
+| `DeviceTokenProvider`(`ITokenProvider`) | デバイス登録・トークンの発行・期限の管理を自動で行う。アカウント情報は `IAccountStore` に保存する。`GetAccountStatusAsync()` で、保存したアカウント情報の状態(`AccountStatus`: `NotRegistered`・`Registered`・`Corrupted`)を返す。タイトル画面でサインアップとサインインのどちらに進むかを決めるのに使う。保存したアカウント情報でトークンを発行できないと `UnusableAccountException` を投げる(API の呼び出しでは `ACCOUNT_UNUSABLE`。タイトル画面は `handledCodes` に `ReservedErrors.AccountUnusable` を渡して受け取る)([認証とアカウント情報](../client/auth-account.md)) |
 | `IAccountStore` / `EncryptedFileAccountStore` | アカウント情報(`AccountData`: `DeviceId`・`SecretKey`・`PlayerId`)の保存先。`EncryptedFileAccountStore` は暗号化したファイルに保存する(Unity では `UnityAccountStore.Create(serverAddress)` で作る)。ファイルがあるのに読めないと `CorruptedAccountDataException` を投げる。新しいプレイヤーで始め直すときは、`ClearAsync()` のあとに `ApiCore.ResetSession()` を呼ぶ(開発中も同じ。sandbox のタイトル画面のデータ削除が見本) |
 | `DefaultCommonErrorHandler`(`ICommonErrorHandler`) | action ごとに決まったボタンのダイアログを出し、押されたボタンから動き(`ErrorDecision`)を決める([エラー処理](../client/error-handling.md)) |
 | `ErrorPolicyProvider`(`IErrorPolicyProvider`) | エラーコードから既定の action を引く。アプリの `errors.toml` から生成した一覧(例: `AppErrors.All`)を渡して作る。予約エラーは自動で入る([エラー](../api/errors.md)) |

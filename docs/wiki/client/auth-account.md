@@ -5,7 +5,7 @@ area: client
 related: [client/structure]
 proto: [server/rust/auth/proto/voltech/v1/account_store.proto]
 code: [Unity/com.chinpangx.voltech.grpc/Runtime/Client/Auth, Unity/com.chinpangx.voltech.grpc/Runtime/Client/Internal/AesHmacCipher.cs, Unity/com.chinpangx.voltech.grpc/Runtime/Client/Internal/SafeFile.cs, Unity/com.chinpangx.voltech.grpc/Runtime/Unity/UnityAccountStore.cs, sandbox/UnityProject/Assets/Scripts/Sample/TitleScreen.cs]
-updated: 2026-10-18
+updated: 2026-12-25
 ---
 
 # 認証とアカウント情報
@@ -54,11 +54,13 @@ public interface IAccountStore
 
 ## 保存したアカウント情報が使えないとき
 
-トークンの発行が、保存した `device_id`・`secret_key` で通らなくなることがある(引き継ぎ・削除・DB の復元など。場面は [認証](../api/auth.md))。今の実装では、再認証の後にもう一度弾かれてタイトルに戻り、`ResetSession()` で同じアカウント情報を読み直すので、抜け出せない。次のように扱う。
+トークンの発行が、保存した `device_id`・`secret_key` で通らなくなることがある(引き継ぎ・削除・DB の復元など。場面は [認証](../api/auth.md))。タイトルに戻るだけでは、`ResetSession()` の後に同じアカウント情報を読み直すので抜け出せない。そのため次のように扱う。
 
-- トークンの発行が `UNAUTHENTICATED` を返したら、Auth は「保存したアカウント情報が使えない」専用のエラーにする(トークンの取り直しでは解決しないので、`ApiCore` の1回の再認証の対象にしない)
+- トークンの発行が `UNAUTHENTICATED` を返したら、Auth は専用の例外 `UnusableAccountException` を投げる。`ApiCore` はこれを予約エラー `ACCOUNT_UNUSABLE`(action は `title`)にする(トークンの取り直しでは解決しないので、`ApiCore` の1回の再認証の対象にしない)。保存したアカウント情報は消さない
+- `ACCOUNT_UNUSABLE` は、呼び出し側が `handledCodes` に渡したときだけ呼び出し側に返し、渡さなければ共通エラーハンドラーに回す。ゲーム中のトークンの再発行で起きたときに、何も表示されないままにしないため。タイトル画面は、サインアップ・サインインのすべての呼び出しで `handledCodes` に `ReservedErrors.AccountUnusable` を渡す(渡さないと、案内を出す前にタイトルに戻る)
 - サーバーが無効にした理由(引き継ぎ済み・削除済みなど)の業務エラーが返ったら、その理由のまま返す
 - アプリは、新しく始める(保存したアカウント情報を `ClearAsync` してから `ResetSession()`)か、引き継ぎ・サポートへ進むかを選ばせる。**Auth は自動で登録し直さない**
+- 見本は sandbox の `TitleScreen`(案内を出し、データ削除のボタンで新しく始める)
 
 ## 既定の実装(`EncryptedFileAccountStore`)
 

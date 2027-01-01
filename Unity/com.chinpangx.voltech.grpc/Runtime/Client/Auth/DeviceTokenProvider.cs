@@ -92,6 +92,7 @@ namespace VolTech.Client.Auth
         /// </summary>
         /// <exception cref="CorruptedAccountDataException">保存したアカウント情報が読めないとき。</exception>
         /// <exception cref="AccountSaveFailedException">デバイス登録はできたが、保存できなかったとき。</exception>
+        /// <exception cref="UnusableAccountException">保存したアカウント情報で、トークンを発行できないとき。</exception>
         /// <exception cref="OperationCanceledException">保存する前に Reset されたとき。古いセッションの呼び出しなので、ApiCore が捨てる。</exception>
         public async UniTask<string> GetTokenAsync()
         {
@@ -111,10 +112,7 @@ namespace VolTech.Client.Auth
 
                 var current = await LoadAccountAsync(startedGeneration) ?? await RegisterAndSaveAsync(startedGeneration);
 
-                var issued = await client.IssueTokenAsync(
-                    new IssueTokenRequest { DeviceId = current.DeviceId, SecretKey = current.SecretKey },
-                    Headers(),
-                    Deadline());
+                var issued = await IssueTokenAsync(current);
                 lock (stateLock)
                 {
                     // 発行している間に Reset されていたら、新しいセッションに前のアカウントのトークンを残さない
@@ -244,6 +242,22 @@ namespace VolTech.Client.Auth
             }
 
             return pending;
+        }
+
+        private async UniTask<IssueTokenResponse> IssueTokenAsync(AccountData current)
+        {
+            try
+            {
+                return await client.IssueTokenAsync(
+                    new IssueTokenRequest { DeviceId = current.DeviceId, SecretKey = current.SecretKey },
+                    Headers(),
+                    Deadline());
+            }
+            catch (RpcException exception) when (exception.StatusCode == StatusCode.Unauthenticated)
+            {
+                // ここで登録し直すと元のプレイヤーに戻れなくなるので、保存した情報は残して、どうするかをアプリに任せる
+                throw new UnusableAccountException(exception);
+            }
         }
 
         private async UniTask<AccountData> RegisterAsync()
