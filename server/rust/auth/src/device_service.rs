@@ -226,7 +226,6 @@ pub async fn verify_secret(
     .or_internal()
 }
 
-/// 混雑しているとき、hash_secretが混雑のエラーを返す
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -239,6 +238,26 @@ mod tests {
         let mock_secret_key = "test-secret-key-0001".to_string();
         let error = hash_secret(mock_secret_key, limit).await.unwrap_err();
         assert_eq!(error.code(), tonic::Code::ResourceExhausted)
+    }
+
+    /// `hash_limit` で取り出した上限の許可を使い切ると、デバイス登録も RESOURCE_EXHAUSTED になる。
+    #[tokio::test]
+    async fn register_shares_limit_with_hash_limit() {
+        // 計算の前に断られるので、DB にはつながない
+        let pool = MySqlPool::connect_lazy("mysql://unused@127.0.0.1/unused").unwrap();
+        let service = DeviceServiceImpl::new(pool);
+        let limit = service.hash_limit();
+        let _permits = limit
+            .try_acquire_many(limit.available_permits() as u32)
+            .unwrap();
+
+        let error = service
+            .register(Request::new(RegisterRequest {
+                secret_key: "test-secret-key-0001".to_owned(),
+            }))
+            .await
+            .unwrap_err();
+        assert_eq!(error.code(), tonic::Code::ResourceExhausted);
     }
 
     /// 期限までに許可を取れなかった計算は、1回も動かない。
