@@ -53,6 +53,11 @@ impl DeviceServiceImpl {
     pub fn into_server(self) -> DeviceServiceServer<Self> {
         DeviceServiceServer::new(self)
     }
+
+    /// Argon2 の計算の上限を返す。
+    pub fn hash_limit(&self) -> Arc<Semaphore> {
+        Arc::clone(&self.hash_limit)
+    }
 }
 
 #[tonic::async_trait]
@@ -191,19 +196,21 @@ where
     Ok(result)
 }
 
-// Argon2 は意図的に重い計算なので、非同期のワーカーを塞がないように別スレッドで行う
-async fn hash_secret(secret_key: String, limit: Arc<Semaphore>) -> Result<String, Status> {
+/// 平文の `secret` の Argon2 のハッシュを作る。混雑しているときは RESOURCE_EXHAUSTED を返す。
+pub async fn hash_secret(secret: String, limit: Arc<Semaphore>) -> Result<String, Status> {
+    // Argon2 は意図的に重い計算なので、非同期のワーカーを塞がないように別スレッドで行う
     run_limited(limit, HASH_PERMIT_TIMEOUT, move || {
         Argon2::default()
-            .hash_password(secret_key.as_bytes())
+            .hash_password(secret.as_bytes())
             .map(|hash| hash.to_string())
     })
     .await?
     .or_internal()
 }
 
-async fn verify_secret(
-    secret_key: String,
+/// 平文の `secret` が、保存したハッシュと合うかを返す。混雑しているときは RESOURCE_EXHAUSTED を返す。
+pub async fn verify_secret(
+    secret: String,
     secret_hash: String,
     limit: Arc<Semaphore>,
 ) -> Result<bool, Status> {
@@ -211,7 +218,7 @@ async fn verify_secret(
         let parsed = PasswordHash::new(&secret_hash)?;
         Ok::<_, argon2::password_hash::Error>(
             Argon2::default()
-                .verify_password(secret_key.as_bytes(), &parsed)
+                .verify_password(secret.as_bytes(), &parsed)
                 .is_ok(),
         )
     })
