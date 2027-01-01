@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-02
+
 - 保存したアカウント情報でトークンを発行できないとき(`IssueToken` が `UNAUTHENTICATED`)を、専用のエラーにする。`DeviceTokenProvider` は `UnusableAccountException` を投げ、API の呼び出しでは予約エラー `ACCOUNT_UNUSABLE`(クライアントだけが使う。action は `title`)になる。自動では登録し直さず、保存したアカウント情報も消さない
   - 予約エラーでも `ACCOUNT_UNUSABLE` だけは、`handledCodes` に渡すと呼び出し側に返す。渡さなければ共通エラーハンドラーに回す
   - アプリ: タイトル画面のサインアップ・サインインの呼び出しで `handledCodes` に `ReservedErrors.AccountUnusable` を渡し、返ったら「新しく始める」を選べる画面を出す。選ばれたら `IAccountStore.ClearAsync()` の後に `ApiCore.ResetSession()` を呼び、サインアップする

@@ -5,7 +5,7 @@ area: guide
 related: [guide/connect, guide/add-api, guide/upgrade, guide/roles, repo/operations, api/errors]
 proto: []
 code: [mk, local.mk.example, scripts/proto-tools.sh, tools/protoc-gen-voltech-grpc/src, sandbox/server/Cargo.toml, sandbox/server/proto/build.rs, sandbox/UnityProject/Packages/manifest.json, sandbox/errors.toml, buf.gen.sandbox.yaml, sandbox/server/server/src/lib.rs, sandbox/UnityProject/Assets/Scripts/Sample/SampleLifetimeScope.cs, .env.example]
-updated: 2026-10-18
+updated: 2027-01-02
 ---
 
 # 始め方
@@ -45,12 +45,12 @@ updated: 2026-10-18
 
 ```toml
 [workspace.dependencies]
-voltech-grpc-auth = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.6.0" }
-voltech-grpc-error = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.6.0" }
-voltech-grpc-error-build = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.6.0" }
-voltech-grpc-log = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.6.0" }
-voltech-grpc-status = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.6.0" }
-voltech-grpc-transaction = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.6.0" }
+voltech-grpc-auth = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.7.0" }
+voltech-grpc-error = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.7.0" }
+voltech-grpc-error-build = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.7.0" }
+voltech-grpc-log = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.7.0" }
+voltech-grpc-status = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.7.0" }
+voltech-grpc-transaction = { git = "https://github.com/chinpanGX/VolTech-gRPC", tag = "v0.7.0" }
 ```
 
 クライアント(Unity の `Packages/manifest.json`)。パッケージが依存する UniTask・YetAnotherHttpHandler(OpenUPM)と gRPC の DLL(Unity NuGet)を解決できるように、`scopedRegistries` も足す。
@@ -58,7 +58,7 @@ voltech-grpc-transaction = { git = "https://github.com/chinpanGX/VolTech-gRPC", 
 ```json
 {
   "dependencies": {
-    "com.chinpangx.voltech.grpc": "https://github.com/chinpanGX/VolTech-gRPC.git?path=/Unity/com.chinpangx.voltech.grpc#v0.6.0"
+    "com.chinpangx.voltech.grpc": "https://github.com/chinpanGX/VolTech-gRPC.git?path=/Unity/com.chinpangx.voltech.grpc#v0.7.0"
   },
   "scopedRegistries": [
     { "name": "Unity NuGet", "url": "https://unitynuget-registry.openupm.com", "scopes": ["org.nuget"] },
@@ -85,7 +85,7 @@ protoc プラグイン(`protoc-gen-voltech-grpc`)はパッケージとして配�
 
 ```make
 # 基盤のタグ。client/Packages/manifest.json・server/Cargo.toml のタグと同じにする
-VOLTECH_TAG := v0.6.0
+VOLTECH_TAG := v0.7.0
 VOLTECH_REPO := https://github.com/chinpanGX/VolTech-gRPC
 VOLTECH_ROOT := .tools/voltech-grpc-src/$(VOLTECH_TAG)
 
